@@ -6,4 +6,4 @@ resources:
   - image-upgrader.yaml
 images:
   - name: ghcr.io/karitham/albedo
-    newTag: main-20261117T180344Z-8080dcc # {"$imagepolicy": "albedo:albedo:tag"}
+    newTag: main-20261126T132045Z-9c1f1f7 # {"$imagepolicy": "albedo:albedo:tag"}

@@ -118,12 +118,13 @@ spec:
             - --foreground
             - --no-open
             # --tailnet-https points tailscale serve (the sidecar beside us)
-            # at this loopback listener: it fetches a certificate for the
-            # pod's MagicDNS name and proxies https to it, so a browser on the
+            # at this listener: it fetches a certificate for the pod's
+            # MagicDNS name and proxies https to it, so a browser on the
             # tailnet gets a secure origin without any relay in the path.
             # Signing in stays required; the link printed at startup carries
-            # the key.
-            - --local
+            # the key. It cannot be combined with --local: the HTTPS claim is
+            # made for this listener and the gateway also answers on the
+            # tailnet address itself.
             - --tailnet-https
             - --no-auth=false
             - --port

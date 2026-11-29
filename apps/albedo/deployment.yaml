@@ -119,8 +119,11 @@ spec:
             - --no-open
             # A browser on another device pairs with the daemon over iroh
             # instead of loading this gateway through the tailnet, so the
-            # gateway is loopback-only and keeps requiring sign-in: it keeps
-            # the daemon alive and answers a port-forward, nothing more.
+            # gateway answers loopback only: it keeps the daemon alive and
+            # answers a port-forward, nothing more. --local keeps it off the
+            # tailnet the sidecar still puts this pod on, and signing in stays
+            # required for that port-forward.
+            - --local
             - --no-auth=false
             - --port
             - "4317"

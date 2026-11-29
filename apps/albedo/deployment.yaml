@@ -121,12 +121,17 @@ spec:
             # at this listener: it fetches a certificate for the pod's
             # MagicDNS name and proxies https to it, so a browser on the
             # tailnet gets a secure origin without any relay in the path.
-            # Signing in stays required; the link printed at startup carries
-            # the key. It cannot be combined with --local: the HTTPS claim is
-            # made for this listener and the gateway also answers on the
-            # tailnet address itself.
+            # It cannot be combined with --local: the HTTPS claim is made for
+            # this listener and the gateway also answers on the tailnet
+            # address itself.
             - --tailnet-https
-            - --no-auth=false
+            # --no-auth: the tailnet is the boundary. The gateway still
+            # refuses any client outside the tailnet's own range, so this
+            # trusts every device on the tailnet - the same trust kubectl
+            # over the tailnet already gets - and keeps no shared key to leak
+            # through a log line. Narrow it with a tailnet ACL if that is too
+            # wide.
+            - --no-auth
             - --port
             - "4317"
           env:

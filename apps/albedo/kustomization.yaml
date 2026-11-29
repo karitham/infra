@@ -6,4 +6,6 @@ resources:
   - image-upgrader.yaml
 images:
   - name: ghcr.io/karitham/albedo
-    newTag: main-20261126T132045Z-9c1f1f7 # {"$imagepolicy": "albedo:albedo:tag"}
+    # The merged fork's revision alias, which the workflow pushes before the
+    # timestamped tag that image automation then takes over from.
+    newTag: main-44e0665 # {"$imagepolicy": "albedo:albedo:tag"}

@@ -56,6 +56,10 @@ spec:
           volumeMounts:
             - name: home
               mountPath: /root
+        # The sidecar keeps this pod on the tailnet for egress only. Browsers
+        # no longer reach the gateway through it: a paired app talks to the
+        # daemon over iroh instead. Drop this container when nothing here has
+        # to reach tailnet-only services.
         - name: tailscale
           image: tailscale/tailscale:v1.104.2@sha256:b11583ad2e93e4671128538c88cf11f460444a5d7e449311dd1933a400ab849d
           restartPolicy: Always
@@ -113,15 +117,11 @@ spec:
             - web
             - --foreground
             - --no-open
-            # --tailnet-https points tailscale serve (the sidecar beside us)
-            # at this listener: it fetches a certificate for the pod's
-            # MagicDNS name and proxies https to it, so the browser gets a
-            # secure origin and the page's Origin header matches.
-            - --tailnet-https
-            # --tailnet-auth signs a tailnet device in without a launch link.
-            # The tailnet is the trust boundary; every device on it controls
-            # this daemon.
-            - --tailnet-auth
+            # A browser on another device pairs with the daemon over iroh
+            # instead of loading this gateway through the tailnet, so the
+            # gateway is loopback-only and keeps requiring sign-in: it keeps
+            # the daemon alive and answers a port-forward, nothing more.
+            - --no-auth=false
             - --port
             - "4317"
           env:
@@ -131,6 +131,15 @@ spec:
               value: root
             - name: ALBEDO_NO_BROWSER
               value: "1"
+            # The relay this daemon and its paired browsers meet through.
+            # Built-in default is n0's use1-1 in the US; this cluster is in
+            # Europe, and a relay is a network hop on every request that does
+            # not punch through.
+            - name: ALBEDO_IROH_RELAY
+              value: https://euc1-1.relay.n0.iroh.link/
+            # The image's tailscale wrapper and any session that runs it
+            # reach the sidecar's daemon through this socket. Nothing in the
+            # gateway needs it any more, and sessions still do.
             - name: TS_SOCKET
               value: /run/tailscale/tailscaled.sock
             # The opencode-go extension reads this key when a profile defines

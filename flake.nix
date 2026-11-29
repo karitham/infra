@@ -2,13 +2,14 @@
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1.*.tar.gz";
     treefmt-nix.url = "github:numtide/treefmt-nix";
-    # Fork of okami.mom/albedo; its main carries the --tailnet-auth and
-    # --tailnet-https patches the deployment runs with. Bump the rev, run nix
-    # flake lock, and the image workflow rebuilds the app. Track the default
-    # branch and never a side branch: the fork's branches are force-pushed, and
-    # a locked rev that no longer exists upstream cannot be fetched at all, so
-    # the build fails on any machine that has not already cached it.
-    albedo.url = "git+https://tangled.org/karitham.dev/albedo?ref=tailnet-auth";
+    # Fork of okami.mom/albedo; its main carries the language-server extension
+    # and upstream's pairing work (PR #363). Bump the rev, run nix flake lock,
+    # and the image workflow rebuilds the app. Track the default branch and
+    # never a side branch: the fork's branches are force-pushed, and a locked
+    # rev on one of them stops being fetchable the moment it is rewritten, so
+    # every machine without it cached fails to evaluate. Pin main to the rev
+    # whose tag the deployment names.
+    albedo.url = "git+https://tangled.org/karitham.dev/albedo";
     # The MCP servers and agent skills the image carries come from the dotfiles
     # flake, so a container and a laptop are configured from one place. A
     # dotfiles change reaches the image the next time this input is bumped

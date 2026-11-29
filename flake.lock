@@ -14,16 +14,15 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795698830,
-        "narHash": "sha256-ot4z8TRSYhGLzvHSRihfpvYvSFMhqbBDwa72OsPfgiw=",
-        "ref": "tailnet-auth",
-        "rev": "5fb4468ef7f16d5c42e32bff28b15944ffc632bf",
-        "revCount": 3485,
+        "lastModified": 1795970496,
+        "narHash": "sha256-aMWtlzE8taIQRcXpWK3HbEDpTrrERx1DZP8vC1gOG2g=",
+        "ref": "refs/heads/main",
+        "rev": "44e0665244e8d6e15fc2020a6c2a92a25597cad5",
+        "revCount": 3699,
         "type": "git",
         "url": "https://tangled.org/karitham.dev/albedo"
       },
       "original": {
-        "ref": "tailnet-auth",
         "type": "git",
         "url": "https://tangled.org/karitham.dev/albedo"
       }

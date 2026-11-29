@@ -52,7 +52,13 @@ Albedo runs a prebuilt `aarch64` image built by Nix. `flake.nix` pins the fork r
 
 To move to a new upstream revision, merge upstream into the fork, push the fork, update `albedo.url` with the new revision, run `nix flake lock`, and commit. The workflow runs on the `flake.lock` change. It also pushes `main-<fork-revision>`, which the deployment uses as the first-rollout alias until a timestamped tag exists. The GHCR package must be public, because Flux and the kubelet read it without a pull secret.
 
-The fork adds `--tailnet-auth`, which signs a tailnet device in without a launch link. The tailnet is the trust boundary; every device on it controls the daemon. The image does not include Nix, so sessions cannot run `nix build` or `nix develop`.
+The fork tracks upstream's pairing, so a browser on another device reaches this daemon without the tailnet: the page comes from a static site, and the browser connects to the daemon through an iroh relay as a paired app. Pair a device once from a shell in the pod, then give the link to that device:
+
+```
+kubectl -n albedo exec -it deploy/albedo -- albedo pair --name phone
+```
+
+`albedo pair list` and `albedo pair revoke <id>` manage pairings, and `albedo pair config --url https://albedo.aly.town` makes that site the default for later invitations; the built-in default, `https://app.albedo.sh`, does not resolve today. Pairings and the companion's key live in `$HOME/.albedo` on the home volume, so a restart or a reschedule keeps them. `ALBEDO_IROH_RELAY` picks the relay, and the deployment names n0's European one instead of the US default. The gateway no longer serves the tailnet: it binds loopback with sign-in on, keeps the daemon running and answers a port-forward. The tailscale sidecar stays only so the pod keeps tailnet egress for anything the agents reach there. The image does not include Nix, so sessions cannot run `nix build` or `nix develop`.
 
 #### Configuration inside the image
 

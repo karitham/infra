@@ -117,13 +117,14 @@ spec:
             - web
             - --foreground
             - --no-open
-            # A browser on another device pairs with the daemon over iroh
-            # instead of loading this gateway through the tailnet, so the
-            # gateway answers loopback only: it keeps the daemon alive and
-            # answers a port-forward, nothing more. --local keeps it off the
-            # tailnet the sidecar still puts this pod on, and signing in stays
-            # required for that port-forward.
+            # --tailnet-https points tailscale serve (the sidecar beside us)
+            # at this loopback listener: it fetches a certificate for the
+            # pod's MagicDNS name and proxies https to it, so a browser on the
+            # tailnet gets a secure origin without any relay in the path.
+            # Signing in stays required; the link printed at startup carries
+            # the key.
             - --local
+            - --tailnet-https
             - --no-auth=false
             - --port
             - "4317"
@@ -134,12 +135,6 @@ spec:
               value: root
             - name: ALBEDO_NO_BROWSER
               value: "1"
-            # The relay this daemon and its paired browsers meet through.
-            # Built-in default is n0's use1-1 in the US; this cluster is in
-            # Europe, and a relay is a network hop on every request that does
-            # not punch through.
-            - name: ALBEDO_IROH_RELAY
-              value: https://euc1-1.relay.n0.iroh.link/
             # The image's tailscale wrapper and any session that runs it
             # reach the sidecar's daemon through this socket. Nothing in the
             # gateway needs it any more, and sessions still do.

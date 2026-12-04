@@ -1,7 +1,10 @@
+components:
+  - ../../components/ecdsa-tls
 resources:
   - pg.yaml
   - secret.yaml
   - deployment.yaml
   - service.yaml
+  - listenerset.yaml
   - httproute.yaml
 namespace: attic

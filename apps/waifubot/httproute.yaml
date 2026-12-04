@@ -4,8 +4,15 @@ metadata:
   name: waifuapi
 spec:
   parentRefs:
+    # TLS listener, declared by this app.
+    - name: waifubot
+      kind: ListenerSet
+      group: gateway.networking.k8s.io
+      sectionName: https
+    # Plain HTTP, owned by the shared Gateway.
     - name: public
       namespace: gateway
+      sectionName: http
   hostnames:
     - waifuapi.karitham.dev
   rules:

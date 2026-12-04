@@ -123,35 +123,44 @@ nested Flux Kustomization with `wait: true`.
 ## Gateway
 
 Public traffic enters through one `Gateway` named `public` in the `gateway`
-namespace (`clusters/riko/core/gateway/manifests/`), served by Traefik's Gateway
-provider. Each public hostname is a listener with `tls.mode: Terminate` and a
-`certificateRefs` entry; the Secret named there is what cert-manager fills.
+namespace. It owns nothing but the entrypoint: an HTTP listener and the
+`allowedListeners` list of namespaces that may attach to it. Everything per host
+lives with the host.
 
-Three things to know before editing it:
+Adding a public host is three files in the app: an `ListenerSet` naming its
+hostname, its `certificateRefs` Secret, and the `public` Gateway as parent; an
+`HTTPRoute` whose parent is that ListenerSet; and one `components:` line in the
+app's `kustomization.yaml` that stamps the issuer and key policy onto it.
+cert-manager's ListenerSet shim turns each listener into a Certificate **in the
+app's own namespace**, so TLS never leaves the app.
+
+Things that will bite:
 
 - **Listener ports are Traefik's entrypoint ports, not the published ones.** The
-  Service publishes 80 and 443, but the container runs as uid 65532 with all
-  capabilities dropped, so it binds 8000 and 8443. Traefik refuses a listener
-  whose port matches no entrypoint and marks the Gateway not accepted, so
-  listeners say `port: 8000` and `port: 8443`.
-- **The provider needs its RBAC.** `providers.kubernetesGateway.enabled: true` in
-  `clusters/riko/core/traefik/helmchartconfig.yaml` both adds the
-  `--providers.kubernetesgateway` flag and renders the ClusterRole rules for
-  `gateway.networking.k8s.io`. Adding only the flag leaves Traefik unable to
-  watch Gateways: it logs `forbidden` and every Gateway stays unaccepted.
-- **`gatewayClass.enabled` and `gateway.enabled` are off on purpose.** The chart
-  would otherwise create its own GatewayClass named `traefik` and a default
-  Gateway in `kube-system`; both are declared in this repo instead.
+  container runs as uid 65532 with every capability dropped, so it binds 8000 and
+  8443; the Service publishes 80 and 443. Traefik rejects a listener whose port
+  matches no entrypoint and reports `No valid listener`.
+- **The certificate shim is behind two switches.** `featureGates` must include
+  `ListenerSets` *and* the controller config needs `gatewayAPI.enableListenerSet:
+  true`. The gate alone leaves the controller "skipped", silently.
+- **Changing the controller config does not roll the pod.** Restart
+  `deploy/cert-manager-cert-manager` after touching `config`, or the new setting
+  never loads.
+- **A listener whose Secret does not exist yet is invalid**, and it is
+  cert-manager that creates that Secret — so a new hostname sits unprogrammed for
+  the minutes an ACME issuance takes. Listeners flip to programmed on their own.
+- **Traefik keeps every listener certificate in one global store** and picks by
+  SNI across all of them, not per listener. `allowedListeners.namespaces.from:
+  All` therefore means any namespace that can create a ListenerSet can serve any
+  hostname on this entrypoint. Use `from: Selector` with a namespace label if
+  that matters.
 
-An app joins the Gateway with an `HTTPRoute` in its own namespace that names
-`public` as a parent. `allowedRoutes.namespaces.from: All` on the listeners is
-what lets routes attach from app namespaces; nothing needs a ReferenceGrant
-because a route only references Services in its own namespace.
-
-Adding a public host is: a listener on `public` with a `certificateRefs` Secret
-name, and an `HTTPRoute` in the app. Both `Ingress` and `Gateway` providers are
-enabled on Traefik, so a host can be moved over without a flag flip; remove
-`--providers.kubernetesingress` once nothing depends on it.
+Traefik itself is a Flux HelmRelease on chart 43 (`traefik` 3.8), because the
+chart bundled with k3s stops at 3.7 and knows nothing about ListenerSets. The
+k3s addon is off through `disable: [traefik]` in
+`/etc/rancher/k3s/config.yaml` on the node; the release reproduces what the addon
+did — unprivileged 8000/8443, the 600s read timeout, a LoadBalancer Service that
+lands on the node IP.
 
 ## Certificates
 
@@ -167,10 +176,11 @@ cluster-wide default for the key algorithm, so the annotations live on the one
 object that owns every public listener: the `public` Gateway in the `gateway`
 namespace. cert-manager's gateway-shim turns each listener's `certificateRefs`
 into a Certificate, so a new host is one listener plus an HTTPRoute, and its
-certificate inherits the same issuer and key policy without any per-app YAML.
+certificate inherits the same issuer and key policy through one component line.
 
-Certificates for those listeners live in the `gateway` namespace, not in the app
-namespaces, because the shim can only write a Secret next to its Gateway.
+Certificates for those listeners live in the app's namespace, next to the
+ListenerSet that asked for them, because the shim writes the Secret beside the
+object that declares the listener.
 
 Six-day certificates are only safe while renewals keep succeeding, so the
 `riko-certificates` alert group fires on an overdue renewal, a `Ready=False`

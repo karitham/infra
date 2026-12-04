@@ -1,8 +1,11 @@
+components:
+  - ../../components/ecdsa-tls
 resources:
   - secret.yaml
   - waifubot.yaml
   - objectstore.yaml
   - pg.yaml
+  - listenerset.yaml
   - httproute.yaml
   - image-upgrader.yaml
 images:

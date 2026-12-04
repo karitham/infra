@@ -1,0 +1,73 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: traefik
+  namespace: flux-system
+spec:
+  interval: 30m
+  url: https://traefik.github.io/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: traefik
+  namespace: flux-system
+spec:
+  interval: 5m
+  targetNamespace: traefik
+  chart:
+    spec:
+      chart: traefik
+      version: 43.0.0
+      sourceRef:
+        kind: HelmRepository
+        name: traefik
+        namespace: flux-system
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    # Gateway API is why this release exists: the k3s addon pins Traefik to the
+    # chart version bundled with k3s, which does not know ListenerSet.
+    providers:
+      kubernetesGateway:
+        enabled: true
+      kubernetesIngress:
+        enabled: true
+        allowEmptyServices: true
+        publishedService:
+          enabled: true
+      kubernetesCRD:
+        enabled: true
+        allowEmptyServices: true
+    # The GatewayClass and Gateway are declared in clusters/riko/core/gateway.
+    gatewayClass:
+      enabled: false
+    gateway:
+      enabled: false
+    # Installed at cutover, once the k3s addon has released the name.
+    ingressClass:
+      enabled: false
+    ports:
+      web:
+        port: 8000
+        exposedPort: 80
+        expose:
+          default: true
+      websecure:
+        port: 8443
+        exposedPort: 443
+        expose:
+          default: true
+    additionalArguments:
+      # Large attic (nix binary cache) uploads must not hit the 60s default.
+      - "--entryPoints.websecure.transport.respondingTimeouts.readTimeout=600s"
+    deployment:
+      podAnnotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9100"
+    priorityClassName: system-cluster-critical

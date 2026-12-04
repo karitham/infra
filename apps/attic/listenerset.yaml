@@ -1,0 +1,20 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: attic
+spec:
+  parentRef:
+    name: public
+    namespace: gateway
+  listeners:
+    - name: https
+      hostname: nix-cache.karitham.dev
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: attic-tls

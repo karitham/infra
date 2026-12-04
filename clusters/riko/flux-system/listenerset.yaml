@@ -1,0 +1,21 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  namespace: flux-system
+  name: flux-webhook
+spec:
+  parentRef:
+    name: public
+    namespace: gateway
+  listeners:
+    - name: https
+      hostname: flux-webhook.karitham.dev
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: flux-webhook-tls

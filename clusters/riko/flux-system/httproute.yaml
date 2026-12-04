@@ -1,11 +1,19 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
+  namespace: flux-system
   name: flux-webhook
 spec:
   parentRefs:
+    # TLS listener, declared by this app.
+    - name: flux-webhook
+      kind: ListenerSet
+      group: gateway.networking.k8s.io
+      sectionName: https
+    # Plain HTTP, owned by the shared Gateway.
     - name: public
       namespace: gateway
+      sectionName: http
   hostnames:
     - flux-webhook.karitham.dev
   rules:

@@ -35,9 +35,14 @@ spec:
       enabled: true
     # ARI (RFC 9773) lets the ACME server choose the renewal window, which
     # matters once certificates are shorter than the client's own guess.
-    featureGates: ACMEUseARI=true
+    # ListenerSets is alpha: it turns on the shim that turns a ListenerSet
+    # listener into a Certificate, which is how apps own their own TLS.
+    featureGates: ACMEUseARI=true,ListenerSets=true
     # Issue Certificates for Gateway listeners, the same way ingress-shim does
     # for Ingress objects.
     config:
       gatewayAPI:
         enabled: true
+        # The feature gate alone leaves the controller "skipped"; this is the
+        # switch that actually starts it.
+        enableListenerSet: true

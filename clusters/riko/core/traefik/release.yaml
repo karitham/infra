@@ -41,9 +41,13 @@ spec:
         allowEmptyServices: true
         publishedService:
           enabled: true
+      # No Traefik CRDs on this cluster: the k3s addon's CRD chart went away
+      # with the addon, and nothing here uses IngressRoute or Middleware. A
+      # provider with no CRDs to watch retries forever and re-renders its
+      # config, which is enough churn to 404 a request mid-reload. Install
+      # `traefik-crds` and flip this on when a Middleware is actually needed.
       kubernetesCRD:
-        enabled: true
-        allowEmptyServices: true
+        enabled: false
     # The GatewayClass and Gateway are declared in clusters/riko/core/gateway.
     gatewayClass:
       enabled: false

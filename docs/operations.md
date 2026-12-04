@@ -155,6 +155,12 @@ Things that will bite:
   hostname on this entrypoint. Use `from: Selector` with a namespace label if
   that matters.
 
+The Traefik CRD provider is off: the `traefik-crds` chart lives on a different
+version line (1.x, from the traefik-40 era), nothing here uses `IngressRoute` or
+`Middleware`, and a provider with no CRDs to watch retries forever and re-renders
+its configuration, which is enough churn to 404 a request mid-reload. Install
+that chart and flip `providers.kubernetesCRD.enabled` when a Middleware is needed.
+
 Traefik itself is a Flux HelmRelease on chart 43 (`traefik` 3.8), because the
 chart bundled with k3s stops at 3.7 and knows nothing about ListenerSets. The
 k3s addon is off through `disable: [traefik]` in

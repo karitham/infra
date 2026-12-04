@@ -1,11 +1,12 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+components:
+  - ../../../components/ecdsa-tls
 resources:
   - gotk-components.yaml
   - gotk-sync.yaml
   - webhook-receiver.yaml
   - webhook-secret.yaml
   - webhook-ingress.yaml
-  - acme-solver-networkpolicy.yaml
   - discord-notifications.yaml
   - discord-secret.yaml

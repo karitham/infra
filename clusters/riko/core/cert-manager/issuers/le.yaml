@@ -8,15 +8,14 @@ spec:
     email: kar@karitham.dev
     privateKeySecretRef:
       name: letsencrypt-account-key
+    # 160h certificates, no CN or SKID, no revocation pointer, 1h to solve a
+    # challenge. Renewal timing comes from ARI, not from a fixed fraction.
+    profile: shortlived
     solvers:
+      # Both zones are on Cloudflare, so DNS01 covers every name and a renewal
+      # never depends on the ingress path being reachable.
       - dns01:
           cloudflare:
             apiTokenSecretRef:
               name: cloudflare-api-token-secret
               key: api-token
-        selector:
-          dnsZones:
-            - "0xf.fr"
-      - http01:
-          ingress:
-            ingressClassName: traefik

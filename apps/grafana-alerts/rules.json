@@ -163,5 +163,225 @@
         }
       }
     ]
+  },
+  {
+    "uid": "riko-cert-renewal-overdue",
+    "title": "Certificate renewal is overdue",
+    "ruleGroup": "riko-certificates",
+    "folderUID": "riko",
+    "orgId": 1,
+    "condition": "B",
+    "for": "30m",
+    "noDataState": "OK",
+    "execErrState": "Alerting",
+    "labels": { "severity": "warning" },
+    "annotations": {
+      "summary": "A cert-manager certificate passed its renewal time without renewing",
+      "description": "The renewal timestamp is in the past, so issuance or a challenge is failing. With 160h certificates this is the earliest signal that a host is heading for an outage."
+    },
+    "data": [
+      {
+        "refId": "A",
+        "queryType": "",
+        "relativeTimeRange": { "from": 3600, "to": 0 },
+        "datasourceUid": "grafanacloud-prom",
+        "model": {
+          "expr": "min by (namespace, name) (certmanager_certificate_renewal_timestamp_seconds > 0) - time()",
+          "instant": true,
+          "range": false,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "A"
+        }
+      },
+      {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": { "from": 0, "to": 0 },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": { "params": [0], "type": "lt" },
+              "operator": { "type": "and" },
+              "query": { "params": ["A"] },
+              "reducer": { "params": [], "type": "last" },
+              "type": "query"
+            }
+          ],
+          "datasource": { "type": "__expr__", "uid": "__expr__" },
+          "hide": false,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "B",
+          "type": "classic_conditions"
+        }
+      }
+    ]
+  },
+  {
+    "uid": "riko-cert-expiring",
+    "title": "Certificate is about to expire",
+    "ruleGroup": "riko-certificates",
+    "folderUID": "riko",
+    "orgId": 1,
+    "condition": "B",
+    "for": "15m",
+    "noDataState": "OK",
+    "execErrState": "Alerting",
+    "labels": { "severity": "critical" },
+    "annotations": {
+      "summary": "A cert-manager certificate expires within a day",
+      "description": "Renewal has been failing long enough to threaten the site. With the shortlived profile a certificate only lives 160 hours, so a day left means several missed renewals."
+    },
+    "data": [
+      {
+        "refId": "A",
+        "queryType": "",
+        "relativeTimeRange": { "from": 3600, "to": 0 },
+        "datasourceUid": "grafanacloud-prom",
+        "model": {
+          "expr": "min by (namespace, name) (certmanager_certificate_expiration_timestamp_seconds > 0) - time()",
+          "instant": true,
+          "range": false,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "A"
+        }
+      },
+      {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": { "from": 0, "to": 0 },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": { "params": [86400], "type": "lt" },
+              "operator": { "type": "and" },
+              "query": { "params": ["A"] },
+              "reducer": { "params": [], "type": "last" },
+              "type": "query"
+            }
+          ],
+          "datasource": { "type": "__expr__", "uid": "__expr__" },
+          "hide": false,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "B",
+          "type": "classic_conditions"
+        }
+      }
+    ]
+  },
+  {
+    "uid": "riko-cert-not-ready",
+    "title": "Certificate is not ready",
+    "ruleGroup": "riko-certificates",
+    "folderUID": "riko",
+    "orgId": 1,
+    "condition": "B",
+    "for": "15m",
+    "noDataState": "OK",
+    "execErrState": "Alerting",
+    "labels": { "severity": "critical" },
+    "annotations": {
+      "summary": "A cert-manager certificate reports Ready=False",
+      "description": "Issuance or renewal is failing. Check the Certificate's events and its CertificateRequest."
+    },
+    "data": [
+      {
+        "refId": "A",
+        "queryType": "",
+        "relativeTimeRange": { "from": 3600, "to": 0 },
+        "datasourceUid": "grafanacloud-prom",
+        "model": {
+          "expr": "max by (namespace, name) (certmanager_certificate_ready_status{condition=\"False\"})",
+          "instant": true,
+          "range": false,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "A"
+        }
+      },
+      {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": { "from": 0, "to": 0 },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": { "params": [0], "type": "gt" },
+              "operator": { "type": "and" },
+              "query": { "params": ["A"] },
+              "reducer": { "params": [], "type": "last" },
+              "type": "query"
+            }
+          ],
+          "datasource": { "type": "__expr__", "uid": "__expr__" },
+          "hide": false,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "B",
+          "type": "classic_conditions"
+        }
+      }
+    ]
+  },
+  {
+    "uid": "riko-cert-metrics-missing",
+    "title": "cert-manager metrics are missing",
+    "ruleGroup": "riko-certificates",
+    "folderUID": "riko",
+    "orgId": 1,
+    "condition": "B",
+    "for": "15m",
+    "noDataState": "OK",
+    "execErrState": "Alerting",
+    "labels": { "severity": "warning" },
+    "annotations": {
+      "summary": "No certificate metrics are being scraped",
+      "description": "Every certificate rule reads certmanager_* series from the cert-manager pods. While they are absent none of the other certificate rules can see a problem, so this rule owns the no-data case."
+    },
+    "data": [
+      {
+        "refId": "A",
+        "queryType": "",
+        "relativeTimeRange": { "from": 3600, "to": 0 },
+        "datasourceUid": "grafanacloud-prom",
+        "model": {
+          "expr": "absent(certmanager_certificate_expiration_timestamp_seconds)",
+          "instant": true,
+          "range": false,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "A"
+        }
+      },
+      {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": { "from": 0, "to": 0 },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": { "params": [0], "type": "gt" },
+              "operator": { "type": "and" },
+              "query": { "params": ["A"] },
+              "reducer": { "params": [], "type": "last" },
+              "type": "query"
+            }
+          ],
+          "datasource": { "type": "__expr__", "uid": "__expr__" },
+          "hide": false,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "B",
+          "type": "classic_conditions"
+        }
+      }
+    ]
   }
 ]

@@ -18,7 +18,7 @@ spec:
   chart:
     spec:
       chart: cert-manager
-      version: v1.21.2
+      version: v1.21.3
       sourceRef:
         kind: HelmRepository
         name: jetstack
@@ -33,3 +33,6 @@ spec:
   values:
     crds:
       enabled: true
+    # ARI (RFC 9773) lets the ACME server choose the renewal window, which
+    # matters once certificates are shorter than the client's own guess.
+    featureGates: ACMEUseARI=true

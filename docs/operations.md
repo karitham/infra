@@ -120,6 +120,36 @@ nested Flux Kustomization with `wait: true`.
 - `imageName` and `serverName` move together on a PG major upgrade (see
   [postgres-upgrades.md](postgres-upgrades.md)).
 
+## Certificates
+
+Public certificates come from Let's Encrypt through the `letsencrypt`
+ClusterIssuer, using the `shortlived` profile: 160-hour lifetimes, no Common
+Name, no Subject Key ID, no revocation pointer, and a one-hour window to solve a
+challenge. Renewal timing comes from ARI (`ACMEUseARI` feature gate on the
+controller), so the CA picks the window instead of cert-manager guessing 2/3 of
+the lifetime.
+
+Leaf keys are ECDSA P-384 with a fresh key on every renewal. cert-manager has no
+cluster-wide default for the key algorithm, so the policy lives in
+`components/ecdsa-tls/`, a kustomize component that patches every Ingress in the
+app and adds `spec.privateKey` to every Certificate. Move an app onto it with
+`components: [../../components/ecdsa-tls]` in its `kustomization.yaml`.
+
+Six-day certificates are only safe while renewals keep succeeding, so the
+`riko-certificates` alert group fires on an overdue renewal, a `Ready=False`
+Certificate, and one expiring inside a day.
+
+DNS01 is chosen for reliability, not for security: it is the weaker of the two
+here, because the Cloudflare token can rewrite whole zones, while HTTP01 only
+proves the path that already serves the traffic. It wins because a 160-hour
+certificate renews roughly weekly, and DNS01 keeps issuance working while Traefik
+is mid-migration or port 80 is unreachable. The token is used for this and
+nothing else, so keep it to what DNS01 needs: `Zone:DNS:Edit` on `karitham.dev`
+(and `0xf.fr` only while something lives there), with no account-wide
+`Zone:Read`. Switching a zone back to HTTP01 is one solver entry, but note
+cert-manager does not fall back between solvers: the first one whose selector
+matches wins.
+
 ## Support matrix
 
 The cluster runs k3s 1.37, which is ahead of the tested Kubernetes range of

@@ -29,15 +29,22 @@ The Flux Kustomization `grafana-alerts` applies the Job into namespace `grafana-
 
 ## Rules
 
-The three rules are in the `riko` folder, group `riko-backups`, evaluated every 60s:
+The seven rules are in the `riko` folder, evaluated every 60s: `riko-backups`
+holds the backup and instance rules, `riko-certificates` the certificate rules.
 
-| Alert                          | Fires when                                                      |
-| ------------------------------ | --------------------------------------------------------------- |
-| `PostgreSQL backup is stale`   | newest successful base backup older than 27h                    |
-| `PostgreSQL backup is failing` | the last failed backup is newer than the last successful backup |
-| `PostgreSQL instance is down`  | `cnpg_collector_up` is below 1                                  |
+| Alert                              | Fires when                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| `PostgreSQL backup is stale`       | newest successful base backup older than 27h                               |
+| `PostgreSQL backup is failing`     | the last failed backup is newer than the last successful backup            |
+| `PostgreSQL instance is down`      | `cnpg_collector_up` is below 1                                             |
+| `Certificate renewal is overdue`   | `certmanager_certificate_renewal_timestamp_seconds` is in the past         |
+| `Certificate is about to expire`   | `certmanager_certificate_expiration_timestamp_seconds` is under a day away |
+| `Certificate is not ready`         | a Certificate reports `Ready=False`                                        |
+| `cert-manager metrics are missing` | `absent(certmanager_certificate_expiration_timestamp_seconds)`             |
 
-Thresholds are the `B` expression in each rule's `data`; the `A` expression is the PromQL query against the `grafanacloud-prom` datasource. `noDataState` is `Alerting` for the stale and down rules, so loss of the whole series set pages; the failing rule uses `OK`, because no failure signal is a good state. The backup rules produce instances only for clusters that expose the `barman_cloud_*` metrics, so the clusters without backups (`attic-pg`, `outline-pg`) do not page.
+Thresholds are the `B` expression in each rule's `data`; the `A` expression is the PromQL query against the `grafanacloud-prom` datasource. `noDataState` is `Alerting` for the stale and down rules, so loss of the whole series set pages. Every other rule uses `OK`: a missing series is not the condition those rules are named for, and one rule owns the no-data case (`cert-manager metrics are missing`), so a scrape outage pages once with text that names the actual problem. The backup rules produce instances only for clusters that expose the `barman_cloud_*` metrics, so the clusters without backups (`attic-pg`, `outline-pg`) do not page.
+
+The certificate rules read the metrics cert-manager already exports on its pods. The renewal rule is the useful one: cert-manager sets the renewal time from the ACME server's ARI window, so the check does not assume a lifetime. The expiry rule is a fixed one-day backstop that works for the 160-hour `shortlived` certificates.
 
 The backup metrics come from the Barman Cloud plugin:
 

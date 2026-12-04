@@ -17,9 +17,12 @@ spec:
       containers:
         - name: attic
           image: ghcr.io/zhaofengli/attic:latest
+          # monolithic runs the API *and* the garbage collector. With
+          # api-server only, the collector never starts and orphaned chunks
+          # accumulate forever (944k of them before this was noticed).
           args:
             - --mode
-            - api-server
+            - monolithic
             - -f
             - /config/server.toml
           ports:

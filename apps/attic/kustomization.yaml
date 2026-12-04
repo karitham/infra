@@ -3,8 +3,5 @@ resources:
   - secret.yaml
   - deployment.yaml
   - service.yaml
-  - certificate.yaml
-  - ingress.yaml
-components:
-  - ../../components/ecdsa-tls
+  - httproute.yaml
 namespace: attic

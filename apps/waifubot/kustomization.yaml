@@ -3,10 +3,8 @@ resources:
   - waifubot.yaml
   - objectstore.yaml
   - pg.yaml
-  - ingress.yaml
+  - httproute.yaml
   - image-upgrader.yaml
-components:
-  - ../../components/ecdsa-tls
 images:
   - name: ghcr.io/karitham/waifubot
     newTag: v1.4.12 # {"$imagepolicy": "waifubot:waifubot:tag"}

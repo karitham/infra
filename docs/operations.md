@@ -120,6 +120,39 @@ nested Flux Kustomization with `wait: true`.
 - `imageName` and `serverName` move together on a PG major upgrade (see
   [postgres-upgrades.md](postgres-upgrades.md)).
 
+## Gateway
+
+Public traffic enters through one `Gateway` named `public` in the `gateway`
+namespace (`clusters/riko/core/gateway/manifests/`), served by Traefik's Gateway
+provider. Each public hostname is a listener with `tls.mode: Terminate` and a
+`certificateRefs` entry; the Secret named there is what cert-manager fills.
+
+Three things to know before editing it:
+
+- **Listener ports are Traefik's entrypoint ports, not the published ones.** The
+  Service publishes 80 and 443, but the container runs as uid 65532 with all
+  capabilities dropped, so it binds 8000 and 8443. Traefik refuses a listener
+  whose port matches no entrypoint and marks the Gateway not accepted, so
+  listeners say `port: 8000` and `port: 8443`.
+- **The provider needs its RBAC.** `providers.kubernetesGateway.enabled: true` in
+  `clusters/riko/core/traefik/helmchartconfig.yaml` both adds the
+  `--providers.kubernetesgateway` flag and renders the ClusterRole rules for
+  `gateway.networking.k8s.io`. Adding only the flag leaves Traefik unable to
+  watch Gateways: it logs `forbidden` and every Gateway stays unaccepted.
+- **`gatewayClass.enabled` and `gateway.enabled` are off on purpose.** The chart
+  would otherwise create its own GatewayClass named `traefik` and a default
+  Gateway in `kube-system`; both are declared in this repo instead.
+
+An app joins the Gateway with an `HTTPRoute` in its own namespace that names
+`public` as a parent. `allowedRoutes.namespaces.from: All` on the listeners is
+what lets routes attach from app namespaces; nothing needs a ReferenceGrant
+because a route only references Services in its own namespace.
+
+Adding a public host is: a listener on `public` with a `certificateRefs` Secret
+name, and an `HTTPRoute` in the app. Both `Ingress` and `Gateway` providers are
+enabled on Traefik, so a host can be moved over without a flag flip; remove
+`--providers.kubernetesingress` once nothing depends on it.
+
 ## Certificates
 
 Public certificates come from Let's Encrypt through the `letsencrypt`
@@ -130,10 +163,14 @@ controller), so the CA picks the window instead of cert-manager guessing 2/3 of
 the lifetime.
 
 Leaf keys are ECDSA P-384 with a fresh key on every renewal. cert-manager has no
-cluster-wide default for the key algorithm, so the policy lives in
-`components/ecdsa-tls/`, a kustomize component that patches every Ingress in the
-app and adds `spec.privateKey` to every Certificate. Move an app onto it with
-`components: [../../components/ecdsa-tls]` in its `kustomization.yaml`.
+cluster-wide default for the key algorithm, so the annotations live on the one
+object that owns every public listener: the `public` Gateway in the `gateway`
+namespace. cert-manager's gateway-shim turns each listener's `certificateRefs`
+into a Certificate, so a new host is one listener plus an HTTPRoute, and its
+certificate inherits the same issuer and key policy without any per-app YAML.
+
+Certificates for those listeners live in the `gateway` namespace, not in the app
+namespaces, because the shim can only write a Secret next to its Gateway.
 
 Six-day certificates are only safe while renewals keep succeeding, so the
 `riko-certificates` alert group fires on an overdue renewal, a `Ready=False`

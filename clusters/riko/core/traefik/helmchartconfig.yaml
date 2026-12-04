@@ -10,3 +10,13 @@ spec:
       # cache) uploads don't get a 504 Gateway Timeout while the client is
       # still transmitting the request body.
       - "--entryPoints.websecure.transport.respondingTimeouts.readTimeout=600s"
+    providers:
+      # Serve Gateway/HTTPRoute objects next to Ingress objects, so apps can
+      # move over one at a time. This also renders the RBAC the provider needs.
+      kubernetesGateway:
+        enabled: true
+    # The GatewayClass and Gateway are declared in the repo, not by the chart.
+    gatewayClass:
+      enabled: false
+    gateway:
+      enabled: false

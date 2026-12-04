@@ -1,0 +1,60 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+  namespace: gateway
+  annotations:
+    # cert-manager fills each listener's certificateRef from this Gateway,
+    # so the issuer and the key policy live here once, not per app.
+    cert-manager.io/cluster-issuer: letsencrypt
+    cert-manager.io/private-key-algorithm: ECDSA
+    cert-manager.io/private-key-size: "384"
+    cert-manager.io/private-key-rotation-policy: Always
+spec:
+  gatewayClassName: traefik
+  # Listeners use the ports Traefik's entrypoints actually bind (8000/8443);
+  # the Service still publishes 80/443. Traefik rejects listeners whose port
+  # matches no entrypoint.
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8000
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    - name: nix-cache
+      hostname: nix-cache.karitham.dev
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: nix-cache-karitham-dev-tls
+
+    - name: waifuapi
+      hostname: waifuapi.karitham.dev
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: waifuapi-karitham-dev-tls
+
+    - name: flux-webhook
+      hostname: flux-webhook.karitham.dev
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: flux-webhook-karitham-dev-tls

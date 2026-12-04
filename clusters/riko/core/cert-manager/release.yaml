@@ -36,3 +36,8 @@ spec:
     # ARI (RFC 9773) lets the ACME server choose the renewal window, which
     # matters once certificates are shorter than the client's own guess.
     featureGates: ACMEUseARI=true
+    # Issue Certificates for Gateway listeners, the same way ingress-shim does
+    # for Ingress objects.
+    config:
+      gatewayAPI:
+        enabled: true

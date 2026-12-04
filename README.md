@@ -70,9 +70,15 @@ Flux decrypts using the `sops-age` Secret in `flux-system`.
 
 `${TSNET}` → `dolly-ruffe.ts.net` — injected via postBuild in `clusters/riko/kustomization.yaml`. Used in Ingress hosts and app URLs.
 
-### Ingress
+### Routing
 
-All web apps use `ingressClassName: tailscale` with host `<name>.${TSNET}`. Tailscale operator handles TLS automatically.
+Internal apps use an Ingress with `ingressClassName: tailscale` and host
+`<name>.${TSNET}`; the Tailscale operator handles TLS.
+
+Public hosts are served by one Traefik Gateway in the `gateway` namespace: a
+listener per hostname, TLS terminated at the Gateway with certificates managed
+by cert-manager. Apps attach an `HTTPRoute` that names the Gateway as its
+parent; see [docs/operations.md](docs/operations.md#gateway).
 
 ## Core Infrastructure
 

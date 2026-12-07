@@ -1,0 +1,113 @@
+# The public front door. DNS01 via Cloudflare covers every name here, so a
+# renewal never depends on the ingress path being reachable.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: atrium-api
+spec:
+  secretName: atrium-api-tls
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+  dnsNames:
+    - atrium-api.karitham.dev
+    - atrium.karitham.dev
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: atrium-skills
+spec:
+  secretName: atrium-skills-tls
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+  dnsNames:
+    # One wildcard covers every shelf origin: <slug>.skill.karitham.dev
+    - "*.skill.karitham.dev"
+    - skill.karitham.dev
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: atrium
+spec:
+  parentRef:
+    name: public
+    namespace: gateway
+  listeners:
+    - name: api
+      hostname: atrium-api.karitham.dev
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: atrium-api-tls
+    # The app shares the site with the API, so the session cookie stays
+    # first-party; on a different site Safari and Firefox block it.
+    - name: app
+      hostname: atrium.karitham.dev
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: atrium-api-tls
+    # The shelf zone. The hostname is the wildcard so one listener answers every
+    # <slug>.skill.karitham.dev; the appview routes on Host from there.
+    - name: skills
+      hostname: "*.skill.karitham.dev"
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: atrium-skills-tls
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: atrium-api
+spec:
+  parentRefs:
+    - name: atrium
+      kind: ListenerSet
+      group: gateway.networking.k8s.io
+      sectionName: api
+    - name: public
+      namespace: gateway
+      sectionName: http
+  hostnames:
+    - atrium-api.karitham.dev
+  rules:
+    - backendRefs:
+        - name: atrium
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: atrium-skills
+spec:
+  parentRefs:
+    - name: atrium
+      kind: ListenerSet
+      group: gateway.networking.k8s.io
+      sectionName: skills
+  hostnames:
+    - "*.skill.karitham.dev"
+    - skill.karitham.dev
+  rules:
+    - backendRefs:
+        - name: atrium
+          port: 80

@@ -8,7 +8,6 @@ resources:
   - ingress.yaml
   - app-ingress.yaml
   - public.yaml
-  - app-route.yaml
   - image-upgrader.yaml
 images:
   - name: ghcr.io/karitham/atrium

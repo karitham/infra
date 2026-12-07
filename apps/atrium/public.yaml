@@ -1,32 +1,6 @@
-# The public front door. DNS01 via Cloudflare covers every name here, so a
-# renewal never depends on the ingress path being reachable.
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: atrium-api
-spec:
-  secretName: atrium-api-tls
-  issuerRef:
-    name: letsencrypt
-    kind: ClusterIssuer
-  dnsNames:
-    - atrium-api.karitham.dev
-    - atrium.karitham.dev
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: atrium-skills
-spec:
-  secretName: atrium-skills-tls
-  issuerRef:
-    name: letsencrypt
-    kind: ClusterIssuer
-  dnsNames:
-    # One wildcard covers every shelf origin: <slug>.skill.karitham.dev
-    - "*.skill.karitham.dev"
-    - skill.karitham.dev
----
+# The public front door. Certs are owned by the Gateway's cert handling, one
+# secret per listener: two listeners sharing one certificate made cert-manager
+# issue the same secret twice and both failed.
 apiVersion: gateway.networking.k8s.io/v1
 kind: ListenerSet
 metadata:
@@ -59,9 +33,9 @@ spec:
       tls:
         mode: Terminate
         certificateRefs:
-          - name: atrium-api-tls
-    # The shelf zone. The hostname is the wildcard so one listener answers every
-    # <slug>.skill.karitham.dev; the appview routes on Host from there.
+          - name: atrium-app-tls
+    # The shelf zone: one wildcard listener answers every <slug>.skill host and
+    # the appview routes on Host from there.
     - name: skills
       hostname: "*.skill.karitham.dev"
       protocol: HTTPS
@@ -89,6 +63,23 @@ spec:
       sectionName: http
   hostnames:
     - atrium-api.karitham.dev
+  rules:
+    - backendRefs:
+        - name: atrium
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: atrium-app
+spec:
+  parentRefs:
+    - name: atrium
+      kind: ListenerSet
+      group: gateway.networking.k8s.io
+      sectionName: app
+  hostnames:
+    - atrium.karitham.dev
   rules:
     - backendRefs:
         - name: atrium

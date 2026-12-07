@@ -24,7 +24,6 @@ data:
       },
       "publisher": {
         "pds": "https://eurosky.social",
-        "identifier": "karitham.dev",
-        "tokenSHA256": "b13ab9b6329e3b1200f2274f6fce4557cc85b9085433e527ed3e45aa820329a1"
+        "identifier": "karitham.dev"
       }
     }

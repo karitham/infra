@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: atrium
+spec:
+  # The tailnet is the boundary: the operator terminates TLS for the MagicDNS
+  # name, so nothing here faces the public internet.
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - atrium.${TSNET}
+      secretName: atrium-tls-secret
+  rules:
+    - host: atrium.${TSNET}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: atrium
+                port:
+                  number: 80

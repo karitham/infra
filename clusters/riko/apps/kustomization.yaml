@@ -6,6 +6,7 @@ resources:
   # - minecraft-survivor.yaml
   - minecraft.yaml
   - albedo.yaml
+  - atrium.yaml
   - outline.yaml
   - pocket-id.yaml
   - tailscale.yaml

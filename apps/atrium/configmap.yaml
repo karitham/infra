@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: atrium-config
+data:
+  # The discovery index is origin-rooted by spec, so one hostname serves one
+  # origin: the apex is the default slug. More shelves would need their own
+  # hostnames, which a single Tailscale ingress hostname cannot provide.
+  atrium.json: |
+    {
+      "base": "atrium.${TSNET}",
+      "default": "skills",
+      "origins": {
+        "skills": {
+          "title": "Atrium",
+          "fixture": "/etc/atrium/fixtures/acme",
+          "url": "https://atrium.${TSNET}",
+          "policy": { "public": true }
+        }
+      }
+    }

@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atrium
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: atrium
+  template:
+    metadata:
+      labels:
+        app: atrium
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: atrium
+          image: ghcr.io/karitham/atrium:main-12ae8de
+          imagePullPolicy: IfNotPresent
+          # The binary listens on loopback by default; a pod needs the whole
+          # interface. The fixtures ship inside the image at /etc/atrium/fixtures.
+          env:
+            - name: ATRIUM_ADDR
+              value: 0.0.0.0:8787
+          ports:
+            - name: http
+              containerPort: 8787
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            # subPath keeps the image's /etc/atrium/fixtures directory visible;
+            # mounting the whole directory would shadow it.
+            - name: config
+              mountPath: /etc/atrium/atrium.json
+              subPath: atrium.json
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: atrium-config

@@ -8,4 +8,4 @@ images:
   - name: ghcr.io/karitham/albedo
     # The merged fork's revision alias, which the workflow pushes before the
     # timestamped tag that image automation then takes over from.
-    newTag: main-20261204T143204Z-9cac382 # {"$imagepolicy": "albedo:albedo:tag"}
+    newTag: main-20261207T174340Z-e8717a9 # {"$imagepolicy": "albedo:albedo:tag"}

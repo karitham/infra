@@ -10,6 +10,7 @@ data:
   atrium.json: |
     {
       "base": "skill.karitham.dev",
+      "apiHost": "atrium-api.karitham.dev",
       "default": "skills",
       "sessionPath": "/var/lib/atrium/sessions.db",
       "appHost": "atrium.karitham.dev",

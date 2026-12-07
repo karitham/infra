@@ -2,6 +2,7 @@ resources:
   - ns.yaml
   - configmap.yaml
   - secret.yaml
+  - publisher.yaml
   - service.yaml
   - deployment.yaml
   - ingress.yaml

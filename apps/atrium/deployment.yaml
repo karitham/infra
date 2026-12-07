@@ -33,6 +33,13 @@ spec:
           env:
             - name: ATRIUM_ADDR
               value: 0.0.0.0:8787
+            # The app password for the repo the UI writes to; the config file
+            # carries only its sha256 gate.
+            - name: ATRIUM_PUBLISH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: atrium-publisher
+                  key: appPassword
           ports:
             - name: http
               containerPort: 8787

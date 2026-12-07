@@ -6,16 +6,22 @@ data:
   # The discovery index is origin-rooted by spec, so one hostname serves one
   # origin: the apex is the default slug. More shelves would need their own
   # hostnames, which a single Tailscale ingress hostname cannot provide.
+  # The shelf reads the live repo; the app password arrives from the secret.
   atrium.json: |
     {
       "base": "atrium.${TSNET}",
       "default": "skills",
       "origins": {
         "skills": {
-          "title": "Atrium",
-          "fixture": "/etc/atrium/fixtures/acme",
+          "title": "karitham's skills",
+          "actor": "did:plc:kcgwlowulc3rac43lregdawo",
           "url": "https://atrium.${TSNET}",
           "policy": { "public": true }
         }
+      },
+      "publisher": {
+        "pds": "https://eurosky.social",
+        "identifier": "karitham.dev",
+        "tokenSHA256": "b13ab9b6329e3b1200f2274f6fce4557cc85b9085433e527ed3e45aa820329a1"
       }
     }

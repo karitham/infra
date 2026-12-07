@@ -9,14 +9,14 @@ data:
   # The shelf reads the live repo; the app password arrives from the secret.
   atrium.json: |
     {
-      "base": "atrium.${TSNET}",
+      "base": "atrium-api.${TSNET}",
       "default": "skills",
-      "appHost": "atrium-app.${TSNET}",
+      "appHost": "atrium.${TSNET}",
       "origins": {
         "skills": {
           "title": "karitham's skills",
           "actor": "did:plc:kcgwlowulc3rac43lregdawo",
-          "url": "https://atrium.${TSNET}",
+          "url": "https://atrium-api.${TSNET}",
           "policy": { "public": true }
         }
       },

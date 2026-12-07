@@ -5,6 +5,8 @@ metadata:
 spec:
   image: ghcr.io/karitham/atrium
   interval: 15m0s
+  secretRef:
+    name: ghcr-pull
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImagePolicy

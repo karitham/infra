@@ -92,6 +92,11 @@ nested Flux Kustomization with `wait: true`.
   shorter one silently wins.
 - `imageName` is explicit on every CNPG `Cluster`. Do not rely on the operator
   default, which changes between CNPG versions.
+- Private images pull through a sops-encrypted `dockerconfigjson`. GHCR packages
+  owned by the account default to private; give the namespace an `imagePullSecrets`
+  entry and a `secretRef` on its `ImageRepository`, and write the secret with
+  `scripts/ghcr-pull-secret.sh` from a token that has `read:packages`. Do not park
+  a token in a plaintext manifest.
 - Versions are pinned. Helm charts and operator releases are pinned; `*` is
   reserved for the few apps with Flux image automation.
 

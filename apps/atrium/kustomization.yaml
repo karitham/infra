@@ -1,6 +1,7 @@
 resources:
   - ns.yaml
   - configmap.yaml
+  - secret.yaml
   - service.yaml
   - deployment.yaml
   - ingress.yaml

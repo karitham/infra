@@ -13,6 +13,11 @@ spec:
         app: atrium
     spec:
       automountServiceAccountToken: false
+      # The GHCR package is private. apps/atrium/secret.yaml holds the
+      # dockerconfigjson; scripts/ghcr-pull-secret.sh writes it from a token
+      # with read:packages and encrypts it with the repo's sops recipients.
+      imagePullSecrets:
+        - name: ghcr-pull
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

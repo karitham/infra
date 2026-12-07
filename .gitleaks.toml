@@ -1,0 +1,18 @@
+# gitleaks reads this automatically (detect --source=".").
+#
+# The only entry suppresses one false positive: `tokenSHA256` in the atrium
+# ConfigMap is the sha256 digest of a publish token, which is a hash, not a
+# secret. It lives in the ConfigMap so the gate can be rotated without touching a
+# Secret; the token itself never leaves the browser.
+#
+# Keep this allowlist narrow. A path-only entry would blind the scanner to that
+# whole file, which is where a real secret would most likely appear.
+[allowlist]
+description = "atrium publish gate digest is a hash, not a credential"
+regexTarget = "match"
+paths = [
+  '''apps/atrium/configmap\.yaml$''',
+]
+regexes = [
+  '''"tokenSHA256": "[0-9a-f]{64}"''',
+]

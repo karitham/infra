@@ -1,6 +1,7 @@
 resources:
   - ns.yaml
   - configmap.yaml
+  - pvc.yaml
   - secret.yaml
   - publisher.yaml
   - service.yaml

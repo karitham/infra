@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: atrium
-          image: ghcr.io/karitham/atrium:main-849437e
+          image: ghcr.io/karitham/atrium:main-440d214
           imagePullPolicy: IfNotPresent
           # The binary listens on loopback by default; a pod needs the whole
           # interface. The fixtures ship inside the image at /etc/atrium/fixtures.

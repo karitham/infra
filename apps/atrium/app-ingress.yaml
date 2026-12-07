@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: atrium-app
+spec:
+  # The frontend is its own origin, so it needs its own hostname. Tailscale
+  # gives each ingress one MagicDNS label, hence atrium-app rather than app.atrium.
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - atrium-app.${TSNET}
+      secretName: atrium-app-tls-secret
+  rules:
+    - host: atrium-app.${TSNET}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: atrium
+                port:
+                  number: 80

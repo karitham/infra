@@ -34,7 +34,7 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: atrium-app-tls
-    # The shelf zone: one wildcard listener answers every <slug>.skill host and
+    # The name zone: one wildcard listener answers every <slug>.skill host and
     # the appview routes on Host from there.
     - name: skills
       hostname: "*.skill.karitham.dev"
@@ -102,9 +102,10 @@ spec:
     - name: public
       namespace: gateway
       sectionName: http
+  # Only claimed names answer here. The apex is deliberately absent: a name needs
+  # its own host, and the base domain is the app's, not an origin's.
   hostnames:
     - "*.skill.karitham.dev"
-    - skill.karitham.dev
   rules:
     - backendRefs:
         - name: atrium

@@ -4,14 +4,19 @@ metadata:
   name: atrium-config
 data:
   # The discovery index is origin-rooted by spec, so one hostname serves one
-  # origin: the apex is the default slug. More shelves would need their own
-  # hostnames, which a single Tailscale ingress hostname cannot provide.
-  # The shelf reads the live repo; the app password arrives from the secret.
+  # origin: the apex is the default slug. The wildcard *.skill.karitham.dev
+  # carries the certificate, so every served skillset answers at
+  # <slug>.skill.karitham.dev as well.
+  # "shelves" names the repo whose skillset records back origins: with it set,
+  # the skills origin below publishes the skillset record of that slug and falls
+  # back to the actor's whole repo only while the record is missing or invalid.
+  # The app password arrives from the secret.
   atrium.json: |
     {
       "base": "skill.karitham.dev",
       "apiHost": "atrium-api.karitham.dev",
       "default": "skills",
+      "shelves": "did:plc:kcgwlowulc3rac43lregdawo",
       "sessionPath": "/var/lib/atrium/sessions.db",
       "appHost": "atrium.karitham.dev",
       "origins": {

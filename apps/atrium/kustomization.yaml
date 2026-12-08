@@ -13,4 +13,4 @@ images:
   - name: ghcr.io/karitham/atrium
     # The revision alias the image workflow pushes, so the first rollout can
     # name an image before Flux image automation has seen a timestamped tag.
-    newTag: main-20261208T173038Z-9ac646c # {"$imagepolicy": "atrium:atrium:tag"}
+    newTag: main-20261208T173943Z-e4a05b8 # {"$imagepolicy": "atrium:atrium:tag"}

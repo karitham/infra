@@ -78,6 +78,10 @@ spec:
       kind: ListenerSet
       group: gateway.networking.k8s.io
       sectionName: app
+    # The shared Gateway listener is what a Cloudflare proxy actually reaches.
+    - name: public
+      namespace: gateway
+      sectionName: http
   hostnames:
     - atrium.karitham.dev
   rules:
@@ -95,6 +99,9 @@ spec:
       kind: ListenerSet
       group: gateway.networking.k8s.io
       sectionName: skills
+    - name: public
+      namespace: gateway
+      sectionName: http
   hostnames:
     - "*.skill.karitham.dev"
     - skill.karitham.dev

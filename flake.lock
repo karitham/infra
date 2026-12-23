@@ -15,17 +15,18 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797985732,
-        "narHash": "sha256-XcyQg7wd5SGA5lvdAzOXiM0nrYYBKS4LumWrItfgCTo=",
+        "lastModified": 1798049989,
+        "narHash": "sha256-Xu7H3aWekCq6bz/TdSd7Af8A1rkITaO7GbvHkMgXIBU=",
         "ref": "refs/heads/main",
-        "rev": "ee4011ae7e5b86528abb145c154cba440320302c",
-        "revCount": 4974,
+        "rev": "28bc1bcc3f5c7299bcb2b2ac8b15d1f56d6d45ec",
+        "revCount": 4998,
         "type": "git",
-        "url": "https://tangled.org/okami.mom/albedo"
+        "url": "https://tangled.org/karitham.dev/albedo"
       },
       "original": {
+        "rev": "28bc1bcc3f5c7299bcb2b2ac8b15d1f56d6d45ec",
         "type": "git",
-        "url": "https://tangled.org/okami.mom/albedo"
+        "url": "https://tangled.org/karitham.dev/albedo"
       }
     },
     "catppuccin": {

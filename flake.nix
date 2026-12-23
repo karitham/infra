@@ -2,7 +2,7 @@
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1.*.tar.gz";
     treefmt-nix.url = "github:numtide/treefmt-nix";
-    albedo.url = "git+https://tangled.org/okami.mom/albedo";
+    albedo.url = "git+https://tangled.org/karitham.dev/albedo?rev=28bc1bcc3f5c7299bcb2b2ac8b15d1f56d6d45ec";
     # The MCP servers and agent skills the image carries come from the dotfiles
     # flake, so a container and a laptop are configured from one place. A
     # dotfiles change reaches the image the next time this input is bumped
